@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>パスワード認証</title>
+</head>
+<body>
+  <h1>パスワード認証</h1>
+
+  <input type="password" id="pw" placeholder="パスワードを入力">
+  <button onclick="check()">送信</button>
+
+  <p id="msg" style="color:red;"></p>
+
+<script>
+// ---------- 変換処理 ----------
+
+// UTF-8 → Base64
+function toBase64(str) {
+  return btoa(unescape(encodeURIComponent(str)));
+}
+
+// Unicode escape
+function toUnicodeEscape(str) {
+  return str.split('').map(c => {
+    return '\\u' + ('0000' + c.charCodeAt(0).toString(16)).slice(-4);
+  }).join('');
+}
+
+// Caesar shift (+1)
+function caesarShift(str) {
+  return str.split('').map(c => {
+    return String.fromCharCode(c.charCodeAt(0) + 1);
+  }).join('');
+}
+
+// 文字列を分割して順番入れ替え（前半と後半を逆に）
+function reorder(str) {
+  const mid = Math.floor(str.length / 2);
+  return str.slice(mid) + str.slice(0, mid);
+}
+
+// ★ 全変換（指定された6段階）
+function transformPassword(input) {
+  // 1. UTF-8 → Base64
+  let step1 = toBase64(input);
+
+  // 2. Unicode escape → Base64
+  let step2 = toUnicodeEscape(step1);
+  let step3 = toBase64(step2);
+
+  // 3. Base64 → 文字反転
+  let step4 = step3.split('').reverse().join('');
+
+  // 4. Data-URI 化
+  let step5 = "data:text/plain;base64," + btoa(step4);
+
+  // 5. Caesar shift（+1）
+  let step6 = caesarShift(step5);
+
+  // 6. 文字列を分割して順番入れ替え
+  let final = reorder(step6);
+
+  return final;
+}
+
+// ---------- ここに「rairaipi」を変換した結果を入れる ----------
+// 結人が transformPassword("rairaipi") を実行して得た値をここに貼る
+const STORED = "XEKSSF24WViZb2qFUYeWTGi7XVSOe2WJXIekSF24WViZNmGFUYeWTGisXlSOe2WJXIq[SF24WViZebub;ufyu0qmbjo<cbtf75-b16FUYeWTGiqXlSOe2WJXEOSSF24WViZfmmFUYeWTGi4Z1SOe2WJ";
+
+// ---------- 認証処理 ----------
+function check() {
+  const input = document.getElementById("pw").value;
+  const transformed = transformPassword(input);
+
+  if (transformed === STORED) {
+    window.location.href = "next.html";
+  } else {
+    document.getElementById("msg").textContent = "パスワードが違います。";
+  }
+}
+</script>
+
+</body>
+</html>
+
